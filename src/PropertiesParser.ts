@@ -111,7 +111,19 @@ export class PropertiesParser {
         return value.last_edited_by.name;
       case "people":
         return value.people.map((person) => person.name).join(", ");
-      case "formula":
+      case "formula": {
+        const { formula } = value;
+        switch (formula.type) {
+          case "string":
+            return formula.string;
+          case "number":
+            return formula.number;
+          case "boolean":
+            return formula.boolean;
+          case "date":
+            return formula.date;
+        }
+      }
       case "rollup":
       case "files":
       case "checkbox":
