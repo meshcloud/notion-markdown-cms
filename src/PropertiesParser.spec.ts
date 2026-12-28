@@ -34,6 +34,44 @@ const page: Partial<Page> = {
 
 describe("PropertiesParser", () => {
   describe("parsePageProperties", () => {
+    test("preserves the types of computed formula results", async () => {
+      const sut = new PropertiesParser(
+        new RichTextRenderer({} as any, {} as any)
+      );
+      const date = { start: "2022-02-01" };
+      const result = await sut.parsePageProperties({
+        ...page,
+        properties: {
+          ...page.properties,
+          label: {
+            id: "d",
+            type: "formula",
+            formula: { type: "string", string: "ok" },
+          },
+          total: {
+            id: "e",
+            type: "formula",
+            formula: { type: "number", number: 0 },
+          },
+          active: {
+            id: "f",
+            type: "formula",
+            formula: { type: "boolean", boolean: false },
+          },
+          due: {
+            id: "g",
+            type: "formula",
+            formula: { type: "date", date },
+          },
+        },
+      } as Page);
+
+      expect(result.properties.get("label")).toBe("ok");
+      expect(result.properties.get("total")).toBe(0);
+      expect(result.properties.get("active")).toBe(false);
+      expect(result.properties.get("due")).toEqual(date);
+    });
+
     test("preserves all properties and adds conventional sort with title coming first", async () => {
       const sut = new PropertiesParser(
         new RichTextRenderer({} as any, {} as any)
